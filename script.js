@@ -913,13 +913,29 @@ function virtualKeyboardChromeExtension_inputTypesRender() {
     }
 }
 
-function virtualKeyboardChromeExtension_open(posY, posX, force) {
+// Websites can choose the keyboard mode for a field, or for every field inside an element, with
+// data-virtual-keyboard="auto", "toggle" or "off" (issue #4). The nearest valid one applies.
+function vk_pageMode(element) {
+    while (element != null) {
+        var closest = element.closest('[data-virtual-keyboard="auto" i], [data-virtual-keyboard="toggle" i], [data-virtual-keyboard="off" i]');
+        if (closest != null) {
+            return closest.getAttribute("data-virtual-keyboard").toLowerCase();
+        }
+        // Continue outside the shadow root the element is in.
+        element = element.getRootNode().host;
+    }
+    return undefined;
+}
+
+// pageMode: the website's choice for the field. It can't turn on a keyboard that is off.
+function virtualKeyboardChromeExtension_open(posY, posX, force, pageMode) {
     if (top != self) {
         vk_request({
             method: "openFromIframe",
             posY: posY,
             posX: posX,
             force: force,
+            pageMode: pageMode,
             elemType: virtualKeyboardChromeExtensionElemType,
             inputType: virtualKeyboardChromeExtensionClickedElem.getAttribute("_originalType") || virtualKeyboardChromeExtensionClickedElem.type
         });
@@ -929,7 +945,11 @@ function virtualKeyboardChromeExtension_open(posY, posX, force) {
         } else {
             document.body.appendChild(virtualKeyboardChromeExtensionKeyboardElement);
         }
-        if ((virtualKeyboardChromeExtensionKeyboardEnabled == "demand") && (force == undefined) && (virtualKeyboardChromeExtensionClickedElem.id != "virtualKeyboardChromeExtensionUrlBarTextBox")) {
+        var mode = virtualKeyboardChromeExtensionKeyboardEnabled;
+        if ((mode != "false") && (pageMode != undefined)) {
+            mode = pageMode == "toggle" ? "demand" : "true";
+        }
+        if ((mode == "demand") && (force == undefined) && (virtualKeyboardChromeExtensionClickedElem.id != "virtualKeyboardChromeExtensionUrlBarTextBox")) {
             virtualKeyboardChromeExtensionClickedElemDemand = virtualKeyboardChromeExtensionClickedElem;
             // posX/posY are viewport coordinates of the click; the overlay is positioned in the document.
             var elemRect = virtualKeyboardChromeExtensionClickedElem.getBoundingClientRect();
@@ -942,7 +962,12 @@ function virtualKeyboardChromeExtension_open(posY, posX, force) {
                 vk_el("virtualKeyboardChromeExtensionOverlayDemand").setAttribute("_state", "open");
             }, 50);
 
-        } else if (virtualKeyboardChromeExtensionKeyboardEnabled != "false") {
+        } else if (mode != "false") {
+            if (force == undefined) {
+                // The icon may still be showing for the previous field.
+                vk_el("virtualKeyboardChromeExtensionOverlayDemand").setAttribute("_state", "close");
+                vk_el("virtualKeyboardChromeExtensionOverlayDemand").style.display = "none";
+            }
             if (virtualKeyboardChromeExtensionKeyboardLayout1Setting == undefined) { virtualKeyboardChromeExtensionKeyboardLayout1Setting = "en"; }
             if (virtualKeyboardChromeExtensionKeyboardLoaded1 != virtualKeyboardChromeExtensionKeyboardLayout1Setting) {
                 var xmlhttp = new XMLHttpRequest();
@@ -1016,6 +1041,11 @@ function vk_evt_input_event(element, isFocus = false, elementType = "input") {
     if ((element.disabled == true) || (element.readOnly == true)) {
         return;
     }
+    var pageMode = vk_pageMode(element);
+    if (pageMode == "off") {
+        // A keyboard left open by the previous field closes through that field's blur.
+        return;
+    }
     if (isFocus){
         vk_disable_pdclose(element);
     }
@@ -1024,7 +1054,7 @@ function vk_evt_input_event(element, isFocus = false, elementType = "input") {
     virtualKeyboardChromeExtension_generate_onchange();
     virtualKeyboardChromeExtensionClickedElem = element;
     if (isFocus || !virtualKeyboardChromeExtensionState) {
-        virtualKeyboardChromeExtension_open(virtualKeyboardChromeExtensionClickedYPos, virtualKeyboardChromeExtensionClickedXPos);
+        virtualKeyboardChromeExtension_open(virtualKeyboardChromeExtensionClickedYPos, virtualKeyboardChromeExtensionClickedXPos, undefined, pageMode);
     }
     virtualKeyboardChromeExtension_inputTypesRender();
 }
@@ -1759,7 +1789,7 @@ if (top == self) {
                 pY += frame.getBoundingClientRect().top;
                 pX += frame.getBoundingClientRect().left;
             }
-            virtualKeyboardChromeExtension_open(pY, pX, request.force);
+            virtualKeyboardChromeExtension_open(pY, pX, request.force, request.pageMode);
         } else if (request.method == "clickFromIframe") {
             virtualKeyboardChromeExtension_click(request.key, request.skip);
         } else if (request == "openUrlBar") {

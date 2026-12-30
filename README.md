@@ -25,6 +25,28 @@ It's made for touch screen devices, kiosks and info points, and works like the o
 
 For more details visit: https://apps.xontab.com/VirtualKeyboard/
 
+## For website developers
+Choose how the keyboard behaves for a field with the `data-virtual-keyboard` attribute:
+
+```html
+<input data-virtual-keyboard="off">
+
+<form data-virtual-keyboard="toggle">
+  <input>
+  <input data-virtual-keyboard="auto">
+</form>
+```
+
+| Value | What happens |
+| --- | --- |
+| `auto` | The keyboard opens when the field is tapped |
+| `toggle` | A keyboard icon appears next to the field, and tapping it opens the keyboard. A keyboard that is already open stays open |
+| `off` | The keyboard doesn't open for the field |
+
+On a form or any other element it applies to every field inside, and the closest one to the field wins. It doesn't reach into frames, so set it in the frame's own page. Fields without it use the mode chosen in the extension.
+
+The attribute can't turn the keyboard on for someone who has switched it off.
+
 ## Electron
 The keyboard works in Electron without the background service worker: settings are read straight from `chrome.storage.local`. Typing into fields inside frames needs the background worker, so it isn't available there.
 
