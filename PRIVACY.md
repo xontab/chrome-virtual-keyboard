@@ -1,6 +1,6 @@
 # Privacy Policy — Virtual Keyboard
 
-_Last updated: 23 October 2026_
+_Last updated: 30 December 2026_
 
 Virtual Keyboard is a Chrome extension that shows an on-screen keyboard and types into text fields on the web pages you visit. This policy explains what the extension does with your information.
 
