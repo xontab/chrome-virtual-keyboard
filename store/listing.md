@@ -1,4 +1,4 @@
-# Chrome Web Store listing — Virtual Keyboard 2.0.0
+# Chrome Web Store listing — Virtual Keyboard 2.0.2
 
 ## Name
 Virtual Keyboard
@@ -36,6 +36,8 @@ BUILT FOR KIOSKS AND TOUCH SCREENS
 • Optional hover-to-click for pointer-only setups
 • A close button on the settings page, for kiosk mode
 • Settings take effect straight away, without reloading the page
+• Administrators can set and lock the settings with Chrome policies
+• Websites can choose how the keyboard opens for each field
 
 EASY TO SET UP
 • A live keyboard preview on the settings page shows what each option changes as you point at it
@@ -48,6 +50,12 @@ LOOKS RIGHT
 PRIVATE BY DESIGN
 Virtual Keyboard does not collect, store or send anything you type. Settings are kept in Chrome's local extension storage on your device.
 Privacy policy: https://github.com/xontab/chrome-virtual-keyboard/blob/master/PRIVACY.md
+
+## What's new in 2.0.2
+• New: administrators can set and lock the settings with Chrome policies
+• New: websites can choose how the keyboard opens for each field
+• Fixed: keyboard not visible on pages that were open during a fresh install
+• Fixed: errors when touch mode is changed on an open page, or a field is tapped before the keyboard is ready
 
 ## What's new in 2.0.0
 • Rebuilt for Manifest V3
@@ -69,7 +77,7 @@ Privacy policy: https://github.com/xontab/chrome-virtual-keyboard/blob/master/PR
 **Single purpose:** Show an on-screen keyboard that types into text fields on web pages, for devices without a physical keyboard.
 
 **Permission justifications**
-- `storage`: saves the user's keyboard settings (layouts, mode, size, position) on the device.
+- `storage`: saves the user's keyboard settings (layouts, mode, size, position) on the device, and reads settings set by an administrator with Chrome policies.
 - `offscreen`: used once after updating from version 1.x, to copy settings saved by the old version into the new storage.
 - Content scripts on all sites (`<all_urls>`): the keyboard has to appear on, and type into, whichever page the user is on, including editors inside frames.
 
