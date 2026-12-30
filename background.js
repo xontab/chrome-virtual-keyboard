@@ -1,6 +1,8 @@
 // Settings live in chrome.storage.local (service workers have no localStorage).
 // Values are kept as strings so existing "true"/"false" comparisons keep working.
 
+importScripts("policy.js");
+
 var vkeyboard_ready = vkeyboard_migrateLocalStorage();
 
 // One-time copy of settings saved by the Manifest V2 background page's localStorage.
@@ -33,7 +35,9 @@ async function vkeyboard_migrateLocalStorage() {
 
 async function vkeyboard_getSettings() {
     await vkeyboard_ready;
-    return chrome.storage.local.get(null);
+    return new Promise(function (resolve) {
+        vk_readSettings(null, resolve);
+    });
 }
 
 async function vkeyboard_set(key, value) {
@@ -61,6 +65,10 @@ function vkeyboard_sendToTab(tabId, message, frameId) {
 
 async function vkeyboard_setKeyboardEnabled(value, message, sender) {
     await vkeyboard_set("keyboardEnabled", value);
+    if ((await vkeyboard_getSettings()).keyboardEnabled != value) {
+        // The mode is fixed by policy.
+        return;
+    }
     var tabId = await vkeyboard_targetTabId(sender);
     if (tabId != undefined) {
         await vkeyboard_loadPageIcon(tabId);
@@ -166,7 +174,7 @@ chrome.tabs.onUpdated && chrome.action && chrome.tabs.onUpdated.addListener(asyn
 });
 
 chrome.storage.onChanged && chrome.storage.onChanged.addListener(async function (changes, areaName) {
-    if ((areaName != "local") || (changes.keyboardEnabled == undefined) || !chrome.action) {
+    if ((vk_changedSettings(changes, areaName).indexOf("keyboardEnabled") < 0) || !chrome.action) {
         return;
     }
     var tabs = await chrome.tabs.query({});

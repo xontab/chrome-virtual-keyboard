@@ -177,6 +177,32 @@ label.row {
     font-size: 12.5px;
 }
 
+/* Settings fixed by an administrator's policy */
+#managedNote {
+    margin-top: 0;
+}
+
+.managed,
+label.row.managed {
+    cursor: default;
+}
+
+.managed :disabled {
+    cursor: default;
+    opacity: 0.6;
+}
+
+.managedBadge {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 1px 7px;
+    border-radius: 9px;
+    background: var(--field-border);
+    color: var(--text);
+    font-size: 11px;
+    font-weight: 500;
+}
+
 /* Form controls */
 select,
 input[type="text"],

@@ -1,0 +1,86 @@
+{
+  "type": "object",
+  "properties": {
+    "KeyboardMode": {
+      "title": "Keyboard mode",
+      "description": "auto: the keyboard opens when a text field is tapped. toggle: an icon next to the field opens it. off: the keyboard never opens.",
+      "type": "string",
+      "enum": ["auto", "toggle", "off"]
+    },
+    "Layouts": {
+      "title": "Keyboard layouts",
+      "description": "Layouts users can switch between. The first one is the default. Codes: en, cs, de, es, fr, hu, it, kr, no, pl, ru, sl, sw, ta, ua.",
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": ["en", "cs", "de", "es", "fr", "hu", "it", "kr", "no", "pl", "ru", "sl", "sw", "ta", "ua"]
+      }
+    },
+    "SmallKeyboard": {
+      "title": "Small floating keyboard",
+      "description": "Use the small keyboard that can be dragged around the screen instead of the full-size one.",
+      "type": "boolean"
+    },
+    "KeyboardSizePercent": {
+      "title": "Keyboard size",
+      "description": "Size of the full-size keyboard, from 30 to 180 percent. 0 fits it to the screen automatically.",
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 180
+    },
+    "UrlKey": {
+      "title": "URL key",
+      "description": "Show a URL key that opens an address bar.",
+      "type": "boolean"
+    },
+    "CapsLock": {
+      "title": "Caps Lock",
+      "description": "Shift stays on until it is tapped again, instead of for one letter.",
+      "type": "boolean"
+    },
+    "RepeatKeys": {
+      "title": "Repeat keys when held",
+      "description": "Holding a key repeats it.",
+      "type": "boolean"
+    },
+    "KeepFieldInView": {
+      "title": "Keep the field in view",
+      "description": "Scroll the page so the field being typed in is not hidden behind the keyboard.",
+      "type": "boolean"
+    },
+    "TouchScreenMode": {
+      "title": "Touch screen mode",
+      "description": "Respond to touch events instead of mouse events.",
+      "type": "boolean"
+    },
+    "ClickByHovering": {
+      "title": "Click by hovering",
+      "description": "Resting the pointer on a key or field clicks it. Needs TouchScreenMode to be false.",
+      "type": "boolean"
+    },
+    "HoverDelayMs": {
+      "title": "Hover delay",
+      "description": "How long the pointer has to rest before it clicks, in milliseconds (100 to 30000).",
+      "type": "integer",
+      "minimum": 100,
+      "maximum": 30000
+    },
+    "ClickLinksByHovering": {
+      "title": "Click links by hovering",
+      "description": "Resting the pointer on a link clicks it.",
+      "type": "boolean"
+    },
+    "HardwareAcceleration": {
+      "title": "Hardware acceleration",
+      "description": "Animate the keyboard with the graphics card.",
+      "type": "boolean"
+    },
+    "ScanIntervalMs": {
+      "title": "Scan interval",
+      "description": "How often pages are checked for new text fields, in milliseconds (100 to 5000).",
+      "type": "integer",
+      "minimum": 100,
+      "maximum": 5000
+    }
+  }
+}

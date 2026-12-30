@@ -26,6 +26,9 @@
     "storage",
     "offscreen"
   ],
+  "storage": {
+    "managed_schema": "managed_schema.json"
+  },
   "web_accessible_resources": [
     {
       "resources": [
@@ -49,6 +52,7 @@
         "<all_urls>"
       ],
       "js": [
+        "policy.js",
         "script.js"
       ],
       "run_at": "document_end",

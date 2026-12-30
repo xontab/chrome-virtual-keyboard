@@ -25,6 +25,8 @@ These settings never leave your device. They are deleted when you uninstall the 
 
 When you update from version 1.x, the extension copies the settings saved by the old version into this storage once. Nothing else is read.
 
+If your device or browser is managed, your administrator can set these preferences with Chrome policies. The extension reads those policies; it does not report anything back.
+
 ## No tracking, analytics or remote servers
 
 The extension contains no analytics, advertising or tracking code. It does not contact any server. All of its code and files are bundled with the extension.

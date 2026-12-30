@@ -6,6 +6,7 @@
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<title>Virtual Keyboard Settings</title>
 	<link href="options/styles.css" rel="stylesheet" />
+	<script src="policy.js"></script>
 	<script src="options/script.js"></script>
 </head>
 <body>
@@ -18,6 +19,7 @@
 
 	<div id="page">
 		<main id="options">
+			<p id="managedNote" class="card" hidden>Some settings are set by your organization and can't be changed here.</p>
 			<section class="card">
 				<h2>Keyboard mode</h2>
 				<div class="row" data-preview="demand" data-help="Auto: the keyboard opens whenever you tap a text field. Toggle: a small keyboard icon appears next to the field, and the keyboard opens only when you tap it. Off: the keyboard never opens.">
@@ -40,7 +42,7 @@
 			</section>
 
 			<section class="card">
-				<h2>Layouts</h2>
+				<h2 id="layoutsTitle">Layouts</h2>
 				<div class="layouts" data-preview="layouts" data-help="The first chosen layout opens by default. With more than one, switch between them from the gear key on the keyboard.">
 					<div class="layoutColumn">
 						<label class="rowTitle" for="layoutSearch">Available</label>

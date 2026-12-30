@@ -23,13 +23,17 @@ window.addEventListener('load', function() {
 			window.close();
 		});
 	}
-	chrome.storage.local.get("keyboardEnabled", function(items) {
+	vk_readSettings("keyboardEnabled", function(items, managed) {
 		if (items["keyboardEnabled"] == "demand") {
 			document.getElementById("toggleDemand").classList.add("active");
 		} else if (items["keyboardEnabled"] != "false") {
 			document.getElementById("toggleOn").classList.add("active");
 		} else {
 			document.getElementById("toggleOff").classList.add("active");
+		}
+		if (managed["keyboardEnabled"] != undefined) {
+			document.querySelectorAll(".segments button").forEach(function(b) { b.disabled = true; });
+			document.getElementById("managedNote").hidden = false;
 		}
 	});
 

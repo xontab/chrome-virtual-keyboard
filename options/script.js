@@ -1,8 +1,13 @@
 // Settings live in chrome.storage.local so the service worker can read them.
 // Writes go through this proxy, which mirrors each change into storage as a string.
+// Settings fixed by policy (see policy.js) are never written.
 var settingsCache = {};
+var managedSettings = {};
 var settings = new Proxy(settingsCache, {
 	set: function (target, key, value) {
+		if (managedSettings[key] != undefined) {
+			return true;
+		}
 		target[key] = String(value);
 		var item = {};
 		item[key] = target[key];
@@ -127,6 +132,32 @@ function initModeButtons() {
 	sync();
 }
 
+// Settings fixed by policy are shown but can't be changed.
+function lockManagedSettings() {
+	document.getElementById("managedNote").hidden = Object.keys(managedSettings).length == 0;
+	document.querySelectorAll(".setting").forEach(function (control) {
+		if (managedSettings[control.getAttribute("_setting")] != undefined) {
+			var row = control.closest(".row");
+			row.classList.add("managed");
+			row.querySelectorAll("input, select, button").forEach(function (c) { c.disabled = true; });
+			row.querySelector(".rowTitle").insertAdjacentHTML("beforeend", MANAGED_BADGE);
+		}
+	});
+	if (managedSettings["keyboardLayoutsList"] != undefined) {
+		var layouts = document.querySelector(".layouts");
+		layouts.classList.add("managed");
+		layouts.querySelectorAll("input, select, button").forEach(function (c) { c.disabled = true; });
+		document.getElementById("layoutsTitle").insertAdjacentHTML("beforeend", MANAGED_BADGE);
+	}
+	// Policies can change while this page is open.
+	chrome.storage.onChanged && chrome.storage.onChanged.addListener(function (changes, areaName) {
+		if (areaName == "managed") {
+			location.reload();
+		}
+	});
+}
+
+var MANAGED_BADGE = ' <span class="managedBadge">Managed</span>';
 var previewDefaultHelp = "Point at a setting to see what it changes.";
 
 function previewWindow() {
@@ -220,7 +251,13 @@ async function closeOptions() {
 
 window.addEventListener('load', async function () {
 	document.getElementById("closeOptions").addEventListener("click", closeOptions, false);
-	Object.assign(settingsCache, await chrome.storage.local.get(null));
+	await new Promise(function (resolve) {
+		vk_readSettings(null, function (items, managed) {
+			Object.assign(settingsCache, items);
+			managedSettings = managed;
+			resolve();
+		});
+	});
 	document.body.className = "loaded";
 	kl_sort();
 	kl_load();
@@ -264,6 +301,7 @@ window.addEventListener('load', async function () {
 		}
 	}
 	initModeButtons();
+	lockManagedSettings();
 	initPreview();
 }, false);
 

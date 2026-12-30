@@ -8,6 +8,7 @@ VERSION=$(python3 -c "import json; print(json.load(open('manifest.json'))['versi
 OUT="dist/virtual-keyboard-$VERSION.zip"
 
 FILES="manifest.json LICENSE
+managed_schema.json policy.js
 background.js migrate.html migrate.js
 script.js page-input.js style.css keyboard.html
 options.html options/script.js options/styles.css
@@ -25,7 +26,7 @@ import fnmatch, json, sys, zipfile
 names = set(zipfile.ZipFile(sys.argv[1]).namelist())
 m = json.load(open("manifest.json"))
 paths = list(m["icons"].values()) + list(m["action"]["default_icon"].values())
-paths += [m["background"]["service_worker"], m["options_page"], m["action"]["default_popup"]]
+paths += [m["background"]["service_worker"], m["options_page"], m["action"]["default_popup"], m["storage"]["managed_schema"]]
 paths += [js for cs in m["content_scripts"] for js in cs["js"]]
 missing = [p for p in paths if p not in names]
 for pattern in m["web_accessible_resources"][0]["resources"]:

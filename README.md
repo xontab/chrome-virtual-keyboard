@@ -21,6 +21,7 @@ It's made for touch screen devices, kiosks and info points, and works like the o
 * Keeps the field you're typing in above the keyboard, including inside dialogs
 * Optional URL bar for kiosk mode, and a close button on the settings page
 * Settings page with a live keyboard preview, light and dark themes
+* Settings can be managed by administrators with Chrome policies, see [POLICIES.md](POLICIES.md)
 
 For more details visit: https://apps.xontab.com/VirtualKeyboard/
 

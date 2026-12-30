@@ -2,6 +2,7 @@
 <html>
 <head>
 	<meta charset="utf-8">
+	<script src="policy.js"></script>
 	<script src="toggle.js"></script>
 	<style>
 		:root {
@@ -88,6 +89,15 @@
 			background: var(--brand);
 			font-weight: 600;
 		}
+		.segments button:disabled {
+			cursor: default;
+		}
+		.segments button:disabled:not(.active) {
+			opacity: 0.5;
+		}
+		#managedNote {
+			margin: 8px 0 0;
+		}
 		.actions {
 			border-top: 1px solid var(--border);
 			padding: 6px;
@@ -134,6 +144,7 @@
 			<button id="toggleDemand"><svg class="modeIcon" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5.5" width="19" height="13" rx="2.5" stroke-dasharray="2.6 2.2"/><path d="M6 9.5h.01M9.3 9.5h.01M12.6 9.5h.01M15.9 9.5h.01M7.6 12.5h.01M10.9 12.5h.01M14.2 12.5h.01M17.5 12.5h.01M8 15.5h8"/></svg>Toggle</button>
 			<button id="toggleOff"><svg class="modeIcon" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5.5" width="19" height="13" rx="2.5"/><path d="M6 9.5h.01M9.3 9.5h.01M12.6 9.5h.01M15.9 9.5h.01M7.6 12.5h.01M10.9 12.5h.01M14.2 12.5h.01M17.5 12.5h.01M8 15.5h8"/><path d="M3.5 3.5l17 17"/></svg>Off</button>
 		</div>
+		<div class="label" id="managedNote" hidden>Set by your organization</div>
 	</div>
 	<div class="actions">
 		<button id="goToUrl"><svg class="icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>Open URL bar</button>

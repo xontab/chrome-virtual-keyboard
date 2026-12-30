@@ -100,7 +100,7 @@ function vk_el(id) {
     return el;
 }
 
-// Settings are read and written in chrome.storage.local directly; only tab-level actions go through
+// Settings are read (see policy.js) and written in chrome.storage directly; only tab-level actions go through
 // the background service worker. That keeps the keyboard working where there is no background,
 // such as Electron (issue #27).
 var vk_storageReady = new Promise(function (resolve) {
@@ -146,7 +146,7 @@ function vk_request(request, callback) {
             if (!vk_contextValid()) {
                 return;
             }
-            chrome.storage.local.get(request.key, function (items) {
+            vk_readSettings(request.key, function (items) {
                 callback({ data: items[request.key] });
             });
         });
@@ -166,7 +166,9 @@ function vk_request(request, callback) {
             if (!vk_contextValid()) {
                 return;
             }
-            chrome.storage.local.get(vk_settingGroups[request.method], callback);
+            vk_readSettings(vk_settingGroups[request.method], function (items) {
+                callback(items);
+            });
         });
     } else {
         vk_sendToBackground(request, callback);
@@ -179,42 +181,61 @@ var vk_selfManagedSettings = ["smallKeyboardTop", "smallKeyboardBottom", "smallK
 // Applied as they change, without a rebuild.
 var vk_liveSettings = ["keyboardEnabled", "autoTrigger", "autoTriggerLinks", "autoTriggerAfter"];
 var vk_rebuildPending = false;
+var vk_rebuildTimer = null;
+var vk_keyboardLoads = 0;
 
 chrome.storage.onChanged && chrome.storage.onChanged.addListener(function (changes, areaName) {
-    if (areaName != "local") {
+    var keys = vk_changedSettings(changes, areaName);
+    if ((keys.length == 0) || !vk_contextValid()) {
         return;
     }
-    vk_applyHoverSettings(changes, function (change) { return change.newValue; });
-    if (changes.keyboardEnabled != undefined) {
-        virtualKeyboardChromeExtensionKeyboardEnabled = changes.keyboardEnabled.newValue;
+    // Read them back rather than using the new values: a policy may override or have just released them.
+    vk_readSettings(keys, function (items) {
+        vk_settingsChanged(keys, items);
+    });
+});
+
+function vk_settingsChanged(keys, items) {
+    var hoverDefaults = { autoTrigger: "false", autoTriggerLinks: "false", autoTriggerAfter: "1" };
+    Object.keys(hoverDefaults).forEach(function (key) {
+        if ((keys.indexOf(key) >= 0) && (items[key] == undefined)) {
+            items[key] = hoverDefaults[key];
+        }
+    });
+    vk_applyHoverSettings(items);
+    if (keys.indexOf("keyboardEnabled") >= 0) {
+        virtualKeyboardChromeExtensionKeyboardEnabled = items.keyboardEnabled;
         if ((top == self) && (virtualKeyboardChromeExtensionKeyboardEnabled == "false") && virtualKeyboardChromeExtensionState) {
             virtualKeyboardChromeExtension_click("Close");
         }
     }
-    var needsRebuild = Object.keys(changes).some(function (key) {
+    var needsRebuild = keys.some(function (key) {
         return (vk_liveSettings.indexOf(key) < 0) && (vk_selfManagedSettings.indexOf(key) < 0);
     });
     if ((top == self) && needsRebuild && (virtualKeyboardChromeExtensionKeyboardElement != undefined)) {
-        // Rebuilding under the user's fingers would lose their place; wait until the keyboard closes.
-        if (virtualKeyboardChromeExtensionState) {
-            vk_rebuildPending = true;
-        } else {
-            vk_rebuildKeyboard();
-        }
+        // Settings can change in quick succession, e.g. the defaults saved on first run; rebuild once.
+        clearTimeout(vk_rebuildTimer);
+        vk_rebuildTimer = setTimeout(function () {
+            // Rebuilding under the user's fingers would lose their place; wait until the keyboard closes.
+            if (virtualKeyboardChromeExtensionState) {
+                vk_rebuildPending = true;
+            } else if (vk_contextValid()) {
+                vk_rebuildKeyboard();
+            }
+        }, 100);
     }
-});
+}
 
-// Click-by-hovering settings, from a storage read or a storage change.
-function vk_applyHoverSettings(values, read) {
-    read = read || function (value) { return value; };
+// Click-by-hovering settings.
+function vk_applyHoverSettings(values) {
     if (values.autoTrigger != undefined) {
-        autoTrigger = read(values.autoTrigger) == "true";
+        autoTrigger = values.autoTrigger == "true";
     }
     if (values.autoTriggerLinks != undefined) {
-        autoTriggerLinks = read(values.autoTriggerLinks) == "true";
+        autoTriggerLinks = values.autoTriggerLinks == "true";
     }
     if (values.autoTriggerAfter != undefined) {
-        autoTriggerAfter = parseFloat(read(values.autoTriggerAfter)) * 1000;
+        autoTriggerAfter = parseFloat(values.autoTriggerAfter) * 1000;
     }
 }
 
@@ -930,6 +951,10 @@ function virtualKeyboardChromeExtension_open(posY, posX, force) {
                         var data2 = xmlhttp.responseText;
                         vk_el("virtualKeyboardChromeExtensionMainKbdPH").innerHTML = data2;
                         init_virtualKeyboardChromeExtension(true);
+                        if (virtualKeyboardChromeExtensionClickedElem == undefined) {
+                            // The field lost focus while the layout was loading.
+                            return;
+                        }
                         virtualKeyboardChromeExtension_inputTypesRender();
                         virtualKeyboardChromeExtension_open_part2(posY);
                     }
@@ -945,6 +970,10 @@ function virtualKeyboardChromeExtension_open(posY, posX, force) {
 }
 
 function vk_evt_input_blur() {
+    if (virtualKeyboardChromeExtensionClickedElem == undefined) {
+        // The field was focused before the keyboard was ready.
+        return;
+    }
     virtualKeyboardChromeExtension_generate_onchange();
     if (virtualKeyboardChromeExtensionClickedElem.getAttribute("_originalType") != undefined) {
         virtualKeyboardChromeExtensionClickedElem.type = virtualKeyboardChromeExtensionClickedElem.getAttribute("_originalType");
@@ -1062,7 +1091,8 @@ function vk_document_focusin(ent) {
 }
 
 function vk_evt_input_mousedown(ent) {
-    const evt = virtualKeyboardChromeExtensionTouchEvents == "true" ? ent.touches[0] : window.event;
+    // Go by the event itself: touch mode can change after the field was set up.
+    const evt = ent.touches ? ent.touches[0] : ent;
     virtualKeyboardChromeExtensionClickedYPos = evt.clientY;
     virtualKeyboardChromeExtensionClickedXPos = evt.clientX;
 }
@@ -1767,10 +1797,12 @@ if (top == self) {
 }
 
 function vk_loadKeyboard() {
+    var load = ++vk_keyboardLoads;
     var xhr = new XMLHttpRequest();
     xhr.open("GET", chrome.runtime.getURL("keyboard.html"), true);
     xhr.onreadystatechange = function () {
-        if (xhr.readyState == 4) {
+        // Only the latest load counts, so overlapping ones can't leave a second keyboard behind.
+        if ((xhr.readyState == 4) && (load == vk_keyboardLoads)) {
             vk_ajax_load_main(xhr.responseText);
         }
     };
